@@ -2,6 +2,7 @@
 
 namespace Goldnead\WebhookManager\Services\Http;
 
+use Goldnead\WebhookManager\Exceptions\InternalTargetBlocked;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
@@ -13,7 +14,7 @@ use Illuminate\Http\Client\Response;
  */
 class HttpClient
 {
-    public function __construct(protected HttpFactory $http) {}
+    public function __construct(protected HttpFactory $http, protected InternalTargetGuard $guard) {}
 
     /**
      * @return array{ok:bool, status:?int, headers:array, body:?string, duration_ms:int, error_message:?string, error_kind:?string}
@@ -25,6 +26,7 @@ class HttpClient
         try {
             $client = $this->http
                 ->timeout($timeoutSeconds)
+                ->setHandler($this->guard)
                 ->connectTimeout((int) config('webhook-manager.http.connect_timeout_seconds', 5))
                 ->withHeaders($request['headers'] ?? [])
                 ->withOptions([
@@ -53,6 +55,8 @@ class HttpClient
                 'error_message' => null,
                 'error_kind' => null,
             ];
+        } catch (InternalTargetBlocked $e) {
+            return $this->error('blocked', $e->getMessage(), $start);
         } catch (ConnectionException $e) {
             return $this->error('network', $e->getMessage(), $start);
         } catch (\Throwable $e) {

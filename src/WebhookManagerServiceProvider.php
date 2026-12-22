@@ -503,6 +503,14 @@ class WebhookManagerServiceProvider extends AddonServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/webhook-manager.php', 'webhook-manager');
 
+        // The merge is shallow: a config file published before this key existed
+        // brings its own `http` block without it, and the documented env
+        // variable would do nothing.
+        if (config('webhook-manager.http.allow_internal_targets') === null) {
+            $packaged = require __DIR__.'/../config/webhook-manager.php';
+            config()->set('webhook-manager.http.allow_internal_targets', $packaged['http']['allow_internal_targets']);
+        }
+
         $this->publishes([
             __DIR__.'/../config/webhook-manager.php' => config_path('webhook-manager.php'),
         ], 'webhook-manager-config');
