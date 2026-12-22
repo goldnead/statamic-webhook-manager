@@ -270,6 +270,14 @@ return [
         'max_redirects' => 3,
         'user_agent' => 'Statamic-Webhook-Manager/1.0',
         'verify_ssl' => true,
+
+        /*
+         * Outbound webhooks and the Slack rule action refuse loopback, private,
+         * link-local and metadata addresses, on the first URL and on every
+         * redirect. Set to true only if a receiver really runs on this host or
+         * in the private network; it opens all internal addresses at once.
+         */
+        'allow_internal_targets' => (bool) env('WEBHOOK_MANAGER_ALLOW_INTERNAL_TARGETS', false),
     ],
 
     /*
