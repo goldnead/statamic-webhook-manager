@@ -50,11 +50,12 @@ class StorageDriverManagerTest extends TestCase
     {
         $rules = $this->app->make(FlatFileRuleRepository::class);
 
-        foreach ([['Zebra', 1], ['beta', 10], ['alpha', 10], ['Gamma', 2]] as [$name, $index]) {
-            $rules->create(['name' => $name, 'order_index' => $index]);
+        // Handles run against the names, so the file order cannot pass for the name order.
+        foreach ([['a', 'Zebra', 1], ['b', 'Beta', 10], ['c', 'alpha', 10], ['d', 'Gamma', 2]] as [$handle, $name, $index]) {
+            $rules->create(['handle' => $handle, 'name' => $name, 'order_index' => $index]);
         }
 
-        $this->assertSame(['Zebra', 'Gamma', 'alpha', 'beta'], $rules->all()->pluck('name')->all());
+        $this->assertSame(['Zebra', 'Gamma', 'alpha', 'Beta'], $rules->all()->pluck('name')->all());
     }
 
     public function test_defaults_to_the_configured_driver(): void
