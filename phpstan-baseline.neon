@@ -415,18 +415,6 @@ parameters:
 			path: src/Repositories/FlatFile/FlatFileRuleRepository.php
 
 		-
-			message: '#^Access to an undefined property Goldnead\\WebhookManager\\Domain\\Rule\\Models\\Rule\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: src/Repositories/FlatFile/FlatFileRuleRepository.php
-
-		-
-			message: '#^Access to an undefined property Goldnead\\WebhookManager\\Domain\\Rule\\Models\\Rule\:\:\$order_index\.$#'
-			identifier: property.notFound
-			count: 2
-			path: src/Repositories/FlatFile/FlatFileRuleRepository.php
-
-		-
 			message: '#^Access to an undefined property Goldnead\\WebhookManager\\Domain\\Rule\\Models\\Rule\:\:\$trigger_type\.$#'
 			identifier: property.notFound
 			count: 1

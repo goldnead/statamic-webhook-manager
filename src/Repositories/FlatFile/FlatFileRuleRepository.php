@@ -6,6 +6,7 @@ use Goldnead\WebhookManager\Contracts\Repositories\RuleRepositoryInterface;
 use Goldnead\WebhookManager\Domain\Rule\Models\Rule;
 use Goldnead\WebhookManager\Storage\AbstractFlatFileRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,11 +28,10 @@ class FlatFileRuleRepository extends AbstractFlatFileRepository implements RuleR
 
     public function all(): Collection
     {
+        // parent::all() is sorted by name and sorting is stable, so rules
+        // with the same order_index stay in name order.
         return parent::all()
-            ->sortBy([
-                fn (Rule $a, Rule $b) => ((int) $a->order_index) <=> ((int) $b->order_index),
-                fn (Rule $a, Rule $b) => mb_strtolower((string) $a->name) <=> mb_strtolower((string) $b->name),
-            ])
+            ->sortBy(fn (Model $rule) => (int) ($rule->order_index ?? 0))
             ->values();
     }
 
