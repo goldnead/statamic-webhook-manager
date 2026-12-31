@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Outbound webhooks and the Slack rule action refuse internal targets (SSRF): loopback, private, link-local, carrier-grade NAT and cloud metadata addresses, IPv4 and IPv6, on the first URL and on every redirect. The connection is pinned to the checked addresses, so a changed DNS answer cannot swap the target. A refused delivery is a configuration error and is not retried.
+
+### Upgrading
+
+- **If a webhook points at the same host or the private network** (for example n8n on `localhost`), set `WEBHOOK_MANAGER_ALLOW_INTERNAL_TARGETS=true` before updating. It works with a published config file too; no key has to be added.
+- With an outbound proxy, the server must be able to resolve receiver names itself, and the proxy should refuse internal targets on its own (see README).
+
 ## 2.11.2 — 2026-11-25
 
 ### Fixed

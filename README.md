@@ -253,6 +253,20 @@ An inbound endpoint accepts a fixed number of requests per minute. The limit is 
 
 It fails closed: an endpoint with an empty or missing allowlist rejects every request. Behind a proxy or load balancer, configure Laravel's `TrustProxies` — otherwise `$request->ip()` is your proxy's address and no allowlist will ever match.
 
+### Internal targets are refused
+
+Outbound webhooks and the Slack rule action do not call loopback, private (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), carrier-grade NAT, link-local or cloud metadata addresses. The check runs on the first URL and on every redirect, and the connection is pinned to the checked addresses. Such a delivery fails as a configuration error and is not retried.
+
+If a receiver runs on the same host or in your private network (for example n8n on `localhost:5678`), opt out. This opens all internal addresses:
+
+```dotenv
+WEBHOOK_MANAGER_ALLOW_INTERNAL_TARGETS=true
+```
+
+With an outbound proxy (`HTTP_PROXY`/`HTTPS_PROXY`) the proxy resolves the host name itself, so the pinning has no effect there: refuse internal targets in the proxy as well. The server must still be able to resolve the receiver's name; if only the proxy can, opt out and rely on the proxy.
+
+The alert URL from `WEBHOOK_MANAGER_ALERT_SLACK_URL` is not checked: it is set by the deployment, not in the Control Panel.
+
 ### Failure alerting
 
 Set recipients (and an optional Slack webhook) so an admin is notified when a delivery fails after all retries; alerts are throttled per hook. A hook is auto-disabled after `circuit_breaker.threshold` consecutive terminal failures.

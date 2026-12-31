@@ -37,6 +37,9 @@ class FailureClassifier
                     ? self::TIMEOUT
                     : self::NETWORK;
             }
+            if ($kind === 'blocked') {
+                return self::CONFIGURATION;
+            }
 
             return self::INTERNAL;
         }

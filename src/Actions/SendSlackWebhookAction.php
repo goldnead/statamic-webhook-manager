@@ -3,6 +3,7 @@
 namespace Goldnead\WebhookManager\Actions;
 
 use Goldnead\WebhookManager\Contracts\ActionInterface;
+use Goldnead\WebhookManager\Services\Http\InternalTargetGuard;
 use Goldnead\WebhookManager\ValueObjects\ExecutionContext;
 use Goldnead\WebhookManager\ValueObjects\ExecutionResult;
 use Illuminate\Support\Facades\Http;
@@ -51,7 +52,7 @@ class SendSlackWebhookAction implements ActionInterface
                 $body = array_merge($body, $config['extra']);
             }
 
-            $response = Http::timeout(10)->post($url, $body);
+            $response = Http::timeout(10)->setHandler(app(InternalTargetGuard::class))->post($url, $body);
 
             if (! $response->successful()) {
                 return ExecutionResult::fail("Slack webhook responded with HTTP {$response->status()}.", [
