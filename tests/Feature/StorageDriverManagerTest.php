@@ -6,6 +6,7 @@ use Goldnead\WebhookManager\Contracts\Repositories\OutboundWebhookRepositoryInte
 use Goldnead\WebhookManager\Domain\OutboundWebhook\Models\OutboundWebhook;
 use Goldnead\WebhookManager\Repositories\Eloquent\EloquentOutboundWebhookRepository;
 use Goldnead\WebhookManager\Repositories\FlatFile\FlatFileOutboundWebhookRepository;
+use Goldnead\WebhookManager\Repositories\FlatFile\FlatFileRuleRepository;
 use Goldnead\WebhookManager\Storage\FileStore;
 use Goldnead\WebhookManager\Storage\StorageDriverManager;
 use Goldnead\WebhookManager\Storage\StorageMigrator;
@@ -43,6 +44,18 @@ class StorageDriverManagerTest extends TestCase
     protected function manager(): StorageDriverManager
     {
         return $this->app->make(StorageDriverManager::class);
+    }
+
+    public function test_flat_file_rules_are_ordered_by_order_index_then_name(): void
+    {
+        $rules = $this->app->make(FlatFileRuleRepository::class);
+
+        // Handles run against the names, so the file order cannot pass for the name order.
+        foreach ([['a', 'Zebra', 1], ['b', 'Beta', 10], ['c', 'alpha', 10], ['d', 'Gamma', 2]] as [$handle, $name, $index]) {
+            $rules->create(['handle' => $handle, 'name' => $name, 'order_index' => $index]);
+        }
+
+        $this->assertSame(['Zebra', 'Gamma', 'alpha', 'Beta'], $rules->all()->pluck('name')->all());
     }
 
     public function test_defaults_to_the_configured_driver(): void
