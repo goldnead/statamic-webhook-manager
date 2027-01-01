@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Control Panel requests no longer answer 419 when the browser holds a second `XSRF-TOKEN` cookie (for example from a production site on the same parent domain): the bundle now sends the session token as `X-CSRF-TOKEN`. The committed build was rebuilt.
+
 ### Security
 
 - Outbound webhooks and the Slack rule action refuse internal targets (SSRF): loopback, private, link-local, carrier-grade NAT and cloud metadata addresses, IPv4 and IPv6, on the first URL and on every redirect. The connection is pinned to the checked addresses, so a changed DNS answer cannot swap the target. A refused delivery is a configuration error and is not retried.
