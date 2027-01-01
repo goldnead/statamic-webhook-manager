@@ -6,6 +6,7 @@
  * must match the first argument passed to Inertia::render() in PHP.
  */
 
+import './support/csrf';
 import OverviewIndex from './pages/overview/Index.vue';
 import OutboundIndex from './pages/outbound/Index.vue';
 import OutboundEdit from './pages/outbound/Edit.vue';
